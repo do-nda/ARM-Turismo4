@@ -12,6 +12,7 @@ ${LIFTED_DIR}/func_table.c
 ${LIFTED_DIR}/ps2rt.c
 ${CMAKE_CURRENT_SOURCE_DIR}/../runtime/ps2_sif_hle.c
 ${CMAKE_CURRENT_SOURCE_DIR}/../runtime/ps2_hw_hle.c
+${CMAKE_CURRENT_SOURCE_DIR}/../runtime/ps2_vif1_probe.c
 jni/ps2_gs_gl.c
 jni/ps2_android_bridge.c
 )
