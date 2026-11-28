@@ -3,6 +3,15 @@
 #include <stdio.h>
 #include <string.h>
 
+/* The parser tests do not exercise the hardware observer. */
+void ps2_hw_on_access(Ctx *ctx, u32 addr, u8 *ptr) {
+    (void)ctx; (void)addr; (void)ptr;
+}
+u8 *ps2_hw_access(Ctx *ctx, u32 addr) {
+    (void)addr;
+    return ctx->dummy;
+}
+
 static int failures;
 
 static void require(int ok, const char *message) {
@@ -36,7 +45,6 @@ int main(void) {
     put32(packet + at, vif(0x50, 0, 1)); at += 4;       /* DIRECT, one QW */
     memset(packet + at, 0xA5, 16); at += 16;
     put32(packet + at, vif(0x15, 0, 0x7F)); at += 4;   /* MSCALF 0x7f */
-    /* Fill to QWC boundary with valid NOPs. */
     while (at < sizeof(packet)) { put32(packet + at, 0); at += 4; }
 
     status = ps2_vif1_probe_packet(packet, sizeof(packet), &r);
@@ -47,7 +55,7 @@ int main(void) {
     require(r.consumed_bytes == sizeof(packet), "complete packet is consumed including NOP padding");
 
     memset(packet, 0, sizeof(packet));
-    put32(packet, vif(0x60, 1, 0)); /* UNPACK: parser must not guess its payload size. */
+    put32(packet, vif(0x60, 1, 0));
     status = ps2_vif1_probe_packet(packet, 16, &r);
     require(status == PS2_VIF1_PROBE_UNSUPPORTED, "UNPACK is explicitly unsupported in this prototype");
     require(r.consumed_bytes == 0, "unsupported command does not claim payload bytes");
@@ -56,7 +64,7 @@ int main(void) {
     require(status == PS2_VIF1_PROBE_TRUNCATED, "non-QWC packet length is rejected");
 
     memset(packet, 0, sizeof(packet));
-    put32(packet, vif(0x30, 0, 0)); /* STROW requires sixteen payload bytes. */
+    put32(packet, vif(0x30, 0, 0));
     status = ps2_vif1_probe_packet(packet, 16, &r);
     require(status == PS2_VIF1_PROBE_TRUNCATED, "truncated fixed payload is rejected");
 
